@@ -2,9 +2,15 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // P05: completa las reglas de la colección watchlist y publícalas en la consola.
-    match /{document=**} {
-      allow read, write: if false;
+    // P05: todos leen; se crea solo con los campos del modelo; nadie edita ni borra.
+    match /watchlist/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['showId', 'name', 'imageURL', 'addedAt'])
+                    && request.resource.data.showId is int
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 200
+                    && request.resource.data.addedAt is timestamp;
+      allow update, delete: if false;
     }
   }
 }
